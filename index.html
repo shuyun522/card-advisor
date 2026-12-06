@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#85C7D3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="刷哪張">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>刷哪張？信用卡即時顧問</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --aqua:#85C7D3; --macaw:#8E9E3B; --rhapsody:#997FA5; --coral:#F29F7E;
+    --bg:#F5F6F4; --panel:#FFFFFF; --panel2:#FAFBF9; --line:#E2E5E0;
+    --text:#24292E; --muted:#68717A; --accent:#3D95A5; --good:#62721D;
+    --warn:#B84E27; --bad:#C94A4A; --gold:#F29F7E;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Huninn","jf-openhuninn",-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  header::before{content:"";display:block;height:4px;background:linear-gradient(90deg,var(--aqua) 0 25%,var(--macaw) 25% 50%,var(--rhapsody) 50% 75%,var(--coral) 75% 100%)}
+  .wrap{max-width:860px;margin:0 auto;padding:12px 16px}
+  h1{font-size:21px;margin:0;display:flex;align-items:center;gap:8px;color:var(--text)}
+  h1 small{font-size:12px;color:var(--muted);font-weight:400}
+  nav{display:flex;gap:6px;margin-top:10px;overflow-x:auto}
+  nav button{flex:none}
+  button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 14px;border-radius:12px;cursor:pointer;transition:border-color .15s,background .15s}
+  button:hover{border-color:var(--aqua);background:#F2FAFB}
+  button.primary{background:var(--aqua);color:#123840;border-color:var(--aqua);font-weight:700}
+  button.primary:hover{background:#73BCC9;border-color:#73BCC9}
+  button.active{background:#E8F5F7;border-color:var(--aqua);color:#1E5B68;font-weight:700}
+  button.small{padding:4px 10px;font-size:13px}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  input,select,textarea{font:inherit;background:#FFFFFF;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--aqua);box-shadow:0 0 0 3px rgba(133,199,211,.25)}
+  textarea{font-family:Consolas,monospace;font-size:12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(36,41,46,.05)}
+  #aiPanel{border-left:4px solid var(--rhapsody)}
+  .row{display:flex;gap:8px;align-items:center}
+  .row > *{min-width:0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{font-size:13px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer;transition:all .15s}
+  .chip:hover{color:#1E5B68;border-color:var(--aqua);background:#E8F5F7}
+  .tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;margin:2px 4px 2px 0;border:1px solid var(--line);background:var(--panel);color:var(--muted)}
+  .tag.warn{color:var(--warn);background:#FFF1EB;border-color:var(--coral)}
+  .tag.good{color:var(--good);background:#F2F5E6;border-color:#C7D38C}
+  .tag.bad{color:var(--bad);background:#FDF0F0;border-color:#EBB3B3}
+  .tag.info{color:#694F75;background:#F4F0F6;border-color:#CBBBD3}
+  .result{border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin:10px 0;background:var(--panel2)}
+  .result.best{border-color:var(--coral);background:#FFF8F5;box-shadow:0 0 0 1px var(--coral) inset}
+  .result .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .result .name{font-weight:700;font-size:16px}
+  .result .rate{font-size:22px;font-weight:800;color:var(--good);white-space:nowrap}
+  .result .rate small{font-size:13px;color:var(--muted);font-weight:400}
+  .result ul{margin:6px 0 0;padding-left:20px;font-size:14px;color:#475569}
+  .muted{color:var(--muted);font-size:13px}
+  .hidden{display:none !important}
+  .ai-box{white-space:normal;font-size:15px}
+  .ai-box h3,.ai-box h4{margin:12px 0 4px;color:#5A4366}
+  .ai-box a{color:var(--accent)}
+  .card-item{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--panel2)}
+  .card-item .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .promo-line{font-size:13px;border-top:1px dashed var(--line);padding:6px 0;color:#475569}
+  .promo-line.expired{opacity:.45;text-decoration:line-through}
+  label.sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+  label.sw input{width:auto;accent-color:var(--accent)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr}.result .rate{font-size:19px}}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--rhapsody);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .banner{font-size:13px;padding:8px 12px;border-radius:12px;background:#FFF3ED;color:#9A4120;border:1px solid var(--coral);margin-top:10px}
+  .log{font-family:Consolas,monospace;font-size:12px;color:var(--muted);max-height:220px;overflow:auto;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>💳 刷哪張？<small id="todayLabel"></small></h1>
+    <nav>
+      <button data-tab="ask" class="active">🔍 查詢</button>
+      <button data-tab="cards">🗂️ 我的卡片與優惠</button>
+      <button data-tab="update">🔄 更新優惠</button>
+      <button data-tab="settings">⚙️ 設定</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ============ ASK ============ -->
+  <section id="tab-ask">
+    <div class="panel">
+      <div class="row">
+        <input id="q" placeholder="例如：燒瓶子 晚餐 1000 / 蝦皮 2500 / 東京 BicCamera 30000日圓" autocomplete="off">
+        <button class="primary" id="askBtn" style="flex:none">查詢</button>
+      </div>
+      <div class="chips" id="quickChips"></div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap">
+        <label class="sw"><input type="checkbox" id="optMall"> 在百貨/商場/美食街/飯店內</label>
+        <label class="sw"><input type="checkbox" id="optLinePay"> 可以用 LINE Pay 付</label>
+        <label class="sw">日期 <input type="date" id="optDate" style="width:auto;padding:4px 8px"></label>
+      </div>
+      <div id="staleBanner" class="banner hidden"></div>
+    </div>
+
+    <div id="localResult"></div>
+
+    <div class="panel" id="aiPanel">
+      <div class="row" style="justify-content:space-between">
+        <b>🤖 AI 即時查詢（上網搜尋最新活動）</b>
+        <button id="aiAskBtn" class="small">用 AI 再查一次</button>
+      </div>
+      <div class="muted" id="aiHint">本地資料庫給出秒回答；按下「用 AI 再查一次」會用 Gemini＋Google 搜尋即時比對你的卡（需在設定填 API Key）。</div>
+      <div id="aiResult" class="ai-box"></div>
+    </div>
+  </section>
+
+  <!-- ============ CARDS ============ -->
+  <section id="tab-cards" class="hidden">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+        <b>我的卡片（勾選＝參與比較）</b>
+        <div class="row">
+          <button class="small" id="addCardBtn">＋ 新增卡片</button>
+          <button class="small" id="editJsonBtn">✏️ 進階編輯 (JSON)</button>
+        </div>
+      </div>
+      <div id="cardList"></div>
+    </div>
+    <div class="panel hidden" id="jsonPanel">
+      <b>進階編輯：直接修改資料庫 JSON</b>
+      <p class="muted">欄位說明：rate＝含基本回饋的總回饋率(%)；bonusCap＝加碼部分上限(元)；categories 可用：餐飲、速食、咖啡、外送、網購、超商、超市量販、加油、交通、旅遊、百貨、藥妝、娛樂、行動支付、*（全部）；region：TW / JP / ASIA / OVERSEAS；days：even / odd / wed 等(mon~sun)。</p>
+      <textarea id="jsonEditor" rows="22"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="saveJsonBtn">儲存</button>
+        <button id="closeJsonBtn">關閉</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ UPDATE ============ -->
+  <section id="tab-update" class="hidden">
+    <div class="panel">
+      <b>🔄 用 AI 上網更新每張卡的最新優惠</b>
+      <p class="muted">會逐張卡用 Gemini＋Google 搜尋查詢官網與信用卡情報站，轉成結構化規則後寫回本機資料庫（更新前自動備份，可一鍵還原）。建議每月初、或看到新活動時更新一次。</p>
+      <div class="row" style="flex-wrap:wrap">
+        <button class="primary" id="updateAllBtn">更新全部卡片</button>
+        <select id="updateOneSel" style="width:auto"></select>
+        <button id="updateOneBtn">只更新這張</button>
+        <button id="restoreBtn">↩️ 還原上次備份</button>
+      </div>
+      <p class="muted" id="lastUpdated"></p>
+      <div class="log" id="updateLog"></div>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="tab-settings" class="hidden">
+    <div class="panel">
+      <b>Gemini API 設定（AI 查詢與自動更新用）</b>
+      <p class="muted">到 <a style="color:var(--accent)" href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a> 免費申請 API Key。Key 只存在這台裝置的瀏覽器 (localStorage)，不會上傳到其他地方。</p>
+      <div class="grid2">
+        <div><div class="muted">API Key</div><input id="apiKey" type="password" placeholder="AIza..."></div>
+        <div><div class="muted">模型名稱</div><input id="model" placeholder="gemini-2.5-flash"></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="primary" id="saveSettingsBtn">儲存設定</button><button id="testApiBtn">測試連線</button><span class="muted" id="settingsMsg"></span></div>
+    </div>
+    <div class="panel">
+      <b>資料備份</b>
+      <p class="muted">換手機或電腦時，可匯出 JSON 再匯入。</p>
+      <div class="row" style="flex-wrap:wrap">
+        <button id="exportBtn">⬇️ 匯出</button>
+        <button id="importBtn">⬆️ 匯入</button>
+        <input type="file" id="importFile" accept=".json" class="hidden">
+        <button id="resetBtn" style="border-color:var(--bad)">重設為預設資料</button>
+      </div>
+    </div>
+  </section>
+  <p class="muted" style="text-align:center;margin:30px 0">回饋資訊僅供參考，實際以發卡銀行公告為準。</p>
+</main>
+
+<script>
+/* =========================================================
+   預設資料（2026/12/06 依網路資料整理，標 ⚠️ 者為待確認）
+   ========================================================= */
+const SEED = {
+  version: 1,
+  updatedAt: "2026-12-06",
+  cards: [
+    { id:"esun_doctor", name:"玉山醫師無限卡", bank:"玉山銀行", enabled:true,
+      baseDomestic:1, baseOverseas:1, rewardType:"現金回饋",
+      notes:"國內外一般消費 1% 現金回饋無上限。" },
+    { id:"esun_kumamon", name:"玉山熊本熊雙幣卡", bank:"玉山銀行", enabled:true,
+      baseDomestic:0.5, baseOverseas:1, rewardType:"現金回饋",
+      notes:"國內 0.5%（需帳單e化＋玉山帳戶自扣）。主戰場在日本。⚠️海外非日本回饋率待確認。" },
+    { id:"ctbc_lp_inf", name:"中信LINE Pay鼎極卡", bank:"中國信託", enabled:true,
+      baseDomestic:1, baseOverseas:2.8, rewardType:"LINE POINTS",
+      notes:"國內 1% LINE POINTS 無上限；海外實體 2.8%。另有機場接送/貴賓室等禮遇（需達門檻）。" },
+    { id:"ubot_lp", name:"聯邦LINE Pay卡", bank:"聯邦銀行", enabled:true,
+      baseDomestic:1, baseOverseas:1, rewardType:"LINE POINTS",
+      notes:"綁 LINE Pay 國內 1%。偶數日指定餐飲通路加碼。⚠️海外回饋率待確認。" },
+    { id:"ctbc_ti", name:"中信鈦金卡", bank:"中國信託", enabled:true,
+      baseDomestic:1, baseOverseas:2.5, rewardType:"現金回饋",
+      notes:"以「商旅鈦金卡」規則建檔：國內外一般 1%；海外實體 2.5%（網購/第三方支付不適用）。若你的是其他鈦金卡請修改。" },
+    { id:"dbs_diamond", name:"星展晶耀無限卡（DBS Vantage）", bank:"星展銀行", enabled:true,
+      baseDomestic:0.5, baseOverseas:0.5, rewardType:"活利積分",
+      notes:"國內外一般消費每 NT$30 累積 1 點活利積分，可換哩程或折抵。⚠️ 回饋率依兌換方式差很多，0.5% 是暫估值，建議用 AI 更新確認。另有機場接送 2 次、貴賓室、週末市區停車。" },
+    { id:"dbs_eco", name:"星展eco永續卡", bank:"星展銀行", enabled:true,
+      baseDomestic:1, baseOverseas:1, rewardType:"現金回饋",
+      notes:"⚠️ 基本回饋率待確認（建議按「更新優惠」）。海外指定國家另有加碼。" }
+  ],
+  promos: [
+    { id:"p1", cardId:"esun_doctor", title:"VBO玉約饗樂：指定餐廳平日第2人半價", perk:true,
+      categories:["餐飲"], region:"TW", needRegister:true,
+      conditions:"上期帳單一般消費滿 1 萬；需線上預約；每月限 1 次", start:"2026-01-01", end:"2026-12-31" },
+    { id:"p2", cardId:"esun_doctor", title:"Visa 無限卡頂級饗宴：平日兩人同行一人免費", perk:true,
+      categories:["餐飲"], region:"TW", needRegister:true, conditions:"Visa 無限卡平台預約、指定餐廳、每月限量" },
+
+    { id:"p3", cardId:"esun_kumamon", title:"日本一般消費 2.5%", rate:2.5, categories:["*"], region:"JP",
+      conditions:"另有 1.5% 國外交易手續費（雙幣卡以日圓帳戶扣繳可省）" },
+    { id:"p4", cardId:"esun_kumamon", title:"日本指定商店最高 8.5%", rate:8.5, region:"JP", needRegister:true,
+      categories:["藥妝"], bonusCap:500, capPeriod:"每期帳單",
+      merchants:["BicCamera","Bic Camera","Yodobashi","友都八喜","松本清","唐吉訶德","驚安","大國藥妝","無印良品","MUJI","Suica","PASMO","ICOCA","JR","日本航空","JAL","樂天旅遊","東橫","星野","迪士尼","環球影城","USJ","哈利波特","豪斯登堡","TOYOTA租車","Times","ORIX"],
+      conditions:"活動期間登錄 1 次；加碼 6% 每期上限 500 元" },
+    { id:"p5", cardId:"esun_kumamon", title:"玉山 Wallet 綁日本 PayPay 最高 5%", rate:5, region:"JP",
+      categories:["行動支付"], merchants:["PayPay"], conditions:"⚠️以玉山當期公告為準" },
+
+    { id:"p6", cardId:"ctbc_lp_inf", title:"日系連鎖餐飲最高 10%（限 JCB 卡別）", rate:10, region:"TW", needRegister:true,
+      categories:[], merchants:["壽司郎","藏壽司","客美多","摩斯"], conditions:"⚠️只有 LINE Pay JCB 卡別適用，每月固定時間搶登錄" },
+    { id:"p7", cardId:"ctbc_lp_inf", title:"綁 LINE Pay 指定精選飯店/餐廳 5%", rate:5, region:"TW", needRegister:true,
+      categories:[], merchants:["星巴克","Uber Eats"], payment:"LINE Pay", conditions:"⚠️指定商家依活動頁" },
+
+    { id:"p8", cardId:"ubot_lp", title:"偶數日 LINE Pay 指定餐飲最高 11%", rate:11, region:"TW", payment:"LINE Pay", days:"even",
+      categories:[], merchants:["王品","陶板屋","西堤","石二鍋","原燒","聚北海道","藝奇","夏慕尼","青花驕","肉次方","三商","海底撈","築間","壽司郎","麥當勞","星巴克","50嵐"],
+      conditions:"偶數日、綁 LINE Pay、單筆滿額；⚠️各段加碼有月上限" },
+
+    { id:"p9", cardId:"ctbc_ti", title:"亞洲旅遊實體店最高 5%", rate:5, region:"ASIA", needRegister:true, categories:["*"],
+      bonusCap:300, capPeriod:"每月", start:"2026-10-01", end:"2026-12-31",
+      conditions:"日韓港澳泰星越馬印實體店；每月限量 4,000 名" },
+    { id:"p10", cardId:"ctbc_ti", title:"指定網購最高 5%", rate:5, region:"TW", needRegister:true, categories:[],
+      merchants:["蝦皮","momo","酷澎","Coupang"], start:"2026-10-01", end:"2026-12-31", conditions:"需登錄，加碼有月上限" },
+
+    { id:"p11", cardId:"dbs_diamond", title:"聚餐用星刷：國內餐飲最高 12%", rate:12, region:"TW", needRegister:true,
+      categories:["餐飲","咖啡","外送"], minPerTxn:888, bonusCap:350, capPeriod:"每月", start:"2026-09-01", end:"2026-12-31",
+      excludesMall:true, conditions:"每月登錄；當月 3 筆以上各滿 888；依消費額排名限量 3,600 名；星展卡合併計算上限" },
+    { id:"p11b", cardId:"dbs_diamond", title:"Visa 無限卡/星展頂級饗宴：指定飯店餐廳優惠（最優 85 折起、部分兩人同行一人免費）", perk:true,
+      categories:["餐飲"], region:"TW", needRegister:true, conditions:"限指定飯店/餐廳，多需事先預約" },
+    { id:"p12", cardId:"dbs_eco", title:"聚餐用星刷：國內餐飲最高 12%", rate:12, region:"TW", needRegister:true,
+      categories:["餐飲","咖啡","外送"], minPerTxn:888, bonusCap:350, capPeriod:"每月", start:"2026-09-01", end:"2026-12-31",
+      excludesMall:true, conditions:"每月登錄；當月 3 筆以上各滿 888；依消費額排名限量 3,600 名；星展卡合併計算上限" },
+    { id:"p13", cardId:"dbs_eco", title:"海外指定國家最高 5%", rate:5, region:"OVERSEAS", needRegister:true, categories:["*"],
+      conditions:"⚠️指定國家（日韓泰、美歐等）與上限依官網" }
+  ]
+};
+
+/* ========== 商家 / 關鍵字字典 ========== */
+const MERCHANT_DICT = {
+  "餐飲":["燒瓶子","王品","陶板屋","西堤","石二鍋","原燒","聚北海道","藝奇","夏慕尼","青花驕","肉次方","海底撈","築間","鼎王","老四川","馬辣","饗食天堂","饗饗","旭集","欣葉","瓦城","大戶屋","三商","壽司郎","藏壽司","爭鮮","八方雲集","鬍鬚張","乾杯","燒肉","火鍋","餐廳","晚餐","午餐","早餐","宵夜","聚餐","吃飯","吃","牛排","拉麵","居酒屋","鐵板燒","吃到飽","Buffet","buffet"],
+  "速食":["麥當勞","肯德基","摩斯","漢堡王","頂呱呱","必勝客","達美樂","拿坡里","速食"],
+  "咖啡":["星巴克","路易莎","cama","85度C","客美多","咖啡","手搖","50嵐","可不可","清心","迷客夏","飲料"],
+  "外送":["Uber Eats","UberEats","foodpanda","熊貓","外送"],
+  "網購":["蝦皮","momo","酷澎","Coupang","PChome","Yahoo","淘寶","Amazon","亞馬遜","網購","線上購物"],
+  "超商":["7-11","7-ELEVEN","711","統一超商","全家","萊爾富","OK超商","超商"],
+  "超市量販":["全聯","家樂福","好市多","Costco","大潤發","愛買","美廉社","超市","量販"],
+  "加油":["中油","台塑石化","全國加油","加油"],
+  "交通":["高鐵","台鐵","捷運","悠遊卡","一卡通","計程車","大都會","停車"],
+  "旅遊":["機票","飯店","訂房","Agoda","Booking","Klook","KKday","Hotels.com","航空","長榮","華航","星宇","住宿","旅行社"],
+  "百貨":["新光三越","SOGO","遠百","微風","統一時代","漢神","大遠百","百貨","outlet","Outlet","三井"],
+  "藥妝":["屈臣氏","康是美","寶雅","松本清","唐吉訶德","大國藥妝","藥妝"],
+  "娛樂":["威秀","秀泰","電影","KTV","錢櫃","好樂迪","Netflix","Spotify","Disney+"],
+  "行動支付":["PayPay","LINE Pay","街口","全支付"]
+};
+const MALL_WORDS = ["百貨","商場","美食街","飯店","酒店","新光三越","SOGO","微風","遠百","統一時代","outlet","Outlet","車站","機場"];
+const REGION_WORDS = {
+  JP:["日本","東京","大阪","京都","北海道","札幌","沖繩","福岡","名古屋","熊本","神戶","奈良","橫濱","PayPay","Suica","PASMO","ICOCA","BicCamera","Bic Camera","Yodobashi","唐吉訶德","松本清","日圓","円"],
+  ASIA:["韓國","首爾","釜山","香港","澳門","泰國","曼谷","清邁","新加坡","越南","胡志明","河內","峴港","馬來西亞","吉隆坡","印尼","峇里島","韓元"],
+  OVERSEAS:["海外","國外","出國","歐洲","美國","英國","法國","德國","義大利","澳洲","加拿大","美元","歐元"]
+};
+const QUICK = ["燒瓶子 晚餐 1000","王品 3000","星巴克 150","蝦皮 2000","全聯 800","中油加油 1500","Uber Eats 500","東京 BicCamera 20000","首爾 餐廳 3000","高鐵 1490"];
+
+/* ========== 狀態存取 ========== */
+const LS_DB="cardAdvisor.db", LS_BAK="cardAdvisor.backup", LS_SET="cardAdvisor.settings";
+let db = load(LS_DB) || structuredClone(SEED);
+// 資料遷移：星展晶鑽卡 → 星展晶耀無限卡（DBS Vantage）
+(function migrate(){
+  const c = db.cards.find(x=>x.id==="dbs_diamond");
+  if(c && c.name==="星展晶鑽卡"){
+    Object.assign(c, SEED.cards.find(x=>x.id==="dbs_diamond"), {enabled:c.enabled});
+    if(!db.promos.some(p=>p.id==="p11b")) db.promos.push(SEED.promos.find(p=>p.id==="p11b"));
+    localStorage.setItem("cardAdvisor.db", JSON.stringify(db));
+  }
+})();
+let settings = load(LS_SET) || {apiKey:"", model:"gemini-2.5-flash"};
+function load(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+function save(){ localStorage.setItem(LS_DB, JSON.stringify(db)); }
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+/* ========== 查詢解析 ========== */
+function parseQuery(q){
+  const text = q.trim();
+  const lower = text.toLowerCase();
+  const has = w => lower.includes(String(w).toLowerCase());
+  // 類別
+  const categories = new Set(); const hits=[];
+  for(const [cat,words] of Object.entries(MERCHANT_DICT)){
+    for(const w of words){ if(has(w)){ categories.add(cat); hits.push(w); } }
+  }
+  // 金額（先移除商家名稱中的數字，如 7-11、50嵐、85度C）
+  let amount = null, currency = "TWD";
+  let amtText = text.replace(/,/g,"");
+  [...hits, ...REGION_WORDS.JP, ...REGION_WORDS.ASIA].forEach(w=>{ if(/\d/.test(w)) amtText = amtText.split(w).join(" "); });
+  const m = amtText.match(/(\d+(?:\.\d+)?)\s*(萬)?\s*(元|塊|NT|台幣|日圓|日幣|円|韓元|美元|USD|JPY)?/i);
+  if(m){ amount = parseFloat(m[1]) * (m[2]?10000:1); if(m[3] && /日圓|日幣|円|JPY/i.test(m[3])) currency="JPY"; if(m[3] && /韓元/.test(m[3])) currency="KRW"; if(m[3] && /美元|USD/i.test(m[3])) currency="USD"; }
+  const fx = {TWD:1, JPY:0.21, KRW:0.023, USD:32};
+  const amountTWD = amount!=null ? Math.round(amount*fx[currency]) : null;
+  // 地區
+  let region = "TW";
+  if(REGION_WORDS.JP.some(has) || currency==="JPY") region="JP";
+  else if(REGION_WORDS.ASIA.some(has) || currency==="KRW") region="ASIA";
+  else if(REGION_WORDS.OVERSEAS.some(has) || currency==="USD") region="OVERSEAS";
+  const inMall = MALL_WORDS.some(has);
+  return {text, lower, amount, currency, amountTWD, region, categories:[...categories], hits, inMall};
+}
+
+function regionMatch(promoRegion, qRegion){
+  const r = promoRegion || "TW";
+  if(r==="TW") return qRegion==="TW";
+  if(r==="JP") return qRegion==="JP";
+  if(r==="ASIA") return qRegion==="JP" || qRegion==="ASIA";
+  if(r==="OVERSEAS") return qRegion!=="TW";
+  return false;
+}
+function dayMatch(days, date){
+  if(!days) return true;
+  const d = date.getDate(), w = date.getDay();
+  const map = {sun:0,mon:1,tue:2,wed:3,thu:4,fri:5,sat:6};
+  if(days==="even") return d%2===0;
+  if(days==="odd") return d%2===1;
+  return String(days).split(",").some(x=>map[x.trim()]===w);
+}
+function dayLabel(days){
+  const map={even:"偶數日",odd:"奇數日",sun:"週日",mon:"週一",tue:"週二",wed:"週三",thu:"週四",fri:"週五",sat:"週六"};
+  return String(days).split(",").map(x=>map[x.trim()]||x).join("/");
+}
+function dateValid(p, dateStr){
+  if(p.start && dateStr < p.start) return false;
+  if(p.end && dateStr > p.end) return false;
+  return true;
+}
+
+/* ========== 推薦引擎 ========== */
+function recommend(q, opts){
+  const date = opts.date; const dateStr = ymd(date);
+  const results = [];
+  for(const card of db.cards.filter(c=>c.enabled)){
+    const base = q.region==="TW" ? Number(card.baseDomestic||0) : Number(card.baseOverseas||0);
+    let best = {rate:base, promo:null};
+    const applied=[], blocked=[], perks=[];
+    for(const p of db.promos.filter(p=>p.cardId===card.id)){
+      if(!dateValid(p, dateStr)) continue;
+      if(!regionMatch(p.region, q.region)) continue;
+      const cats = p.categories||[], merch = p.merchants||[];
+      const merchHit = merch.some(m=>q.lower.includes(String(m).toLowerCase()));
+      const catHit = cats.includes("*") || cats.some(c=>q.categories.includes(c));
+      if(!merchHit && !catHit) continue;
+      if(p.perk){ perks.push(p); continue; }
+      const why=[];
+      if(p.excludesMall && opts.inMall) why.push("百貨/商場/美食街/飯店內不適用");
+      if(p.minPerTxn && q.amountTWD!=null && q.amountTWD < p.minPerTxn) why.push(`單筆需滿 ${p.minPerTxn} 元`);
+      if(p.days && !dayMatch(p.days, date)) why.push(`限${dayLabel(p.days)}（今天不符）`);
+      if(p.payment==="LINE Pay" && !opts.linePay) why.push("需用 LINE Pay 付款（請確認店家可用並勾選）");
+      if(why.length){ blocked.push({p,why}); continue; }
+      applied.push(p);
+      if(Number(p.rate||0) > best.rate) best = {rate:Number(p.rate), promo:p};
+    }
+    let reward=null;
+    if(q.amountTWD!=null){
+      const amt=q.amountTWD;
+      if(best.promo && best.promo.bonusCap){
+        reward = amt*base/100 + Math.min(amt*(best.rate-base)/100, Number(best.promo.bonusCap));
+      } else reward = amt*best.rate/100;
+      reward = Math.round(reward);
+    }
+    results.push({card, base, best, applied, blocked, perks, reward});
+  }
+  results.sort((a,b)=> (b.reward??b.best.rate) - (a.reward??a.best.rate) || b.best.rate-a.best.rate);
+  return results;
+}
+
+/* ========== 畫面：查詢 ========== */
+function runLocal(){
+  const qText = $("#q").value.trim();
+  if(!qText){ $("#localResult").innerHTML=""; return; }
+  const q = parseQuery(qText);
+  if(q.inMall) $("#optMall").checked = true;
+  if(/line ?pay/i.test(qText)) $("#optLinePay").checked = true;
+  const date = new Date($("#optDate").value+"T12:00:00");
+  const opts = {inMall:$("#optMall").checked, linePay:$("#optLinePay").checked, date};
+  const res = recommend(q, opts);
+  const regionName = {TW:"台灣",JP:"日本",ASIA:"亞洲其他國家",OVERSEAS:"海外"}[q.region];
+  let html = `<div class="panel"><div class="muted">判讀：地點 <b>${regionName}</b>　類別 <b>${q.categories.join("、")||"一般消費（未辨識到特定商家）"}</b>　金額 <b>${q.amountTWD!=null? "NT$"+q.amountTWD.toLocaleString() + (q.currency!=="TWD"?`（約，原幣 ${q.amount} ${q.currency}）`:"") : "未輸入"}</b></div>`;
+  if(!q.categories.length && !res.some(r=>r.applied.length)) html += `<div class="banner">沒有辨識出這家店的類型，以下以一般消費計算。可在查詢中加上類型（如「餐廳」「網購」），或用下方 AI 查詢。</div>`;
+  res.forEach((r,i)=>{
+    const p = r.best.promo;
+    html += `<div class="result ${i===0?'best':''}">
+      <div class="top"><div class="name">${i===0?"🏆 ":""}${esc(r.card.name)} <span class="muted">${esc(r.card.rewardType||"")}</span></div>
+      <div class="rate">${r.best.rate}%${r.reward!=null?` <small>≈ 回饋 ${r.reward} 元</small>`:""}</div></div>
+      <div>${p?`<span class="tag good">${esc(p.title)}</span>`:`<span class="tag">一般消費 ${r.base}%</span>`}
+      ${p&&p.needRegister?`<span class="tag warn">需登錄</span>`:""}
+      ${p&&p.payment?`<span class="tag info">需 ${esc(p.payment)}</span>`:""}
+      ${p&&p.bonusCap?`<span class="tag">加碼上限 ${p.bonusCap} 元/${esc(p.capPeriod||"期")}</span>`:""}
+      ${p&&p.end?`<span class="tag">至 ${esc(p.end)}</span>`:""}</div>
+      <ul>
+        ${p&&p.conditions?`<li>條件：${esc(p.conditions)}</li>`:""}
+        ${r.perks.map(x=>`<li>🎁 加值禮遇：${esc(x.title)}${x.conditions?`（${esc(x.conditions)}）`:""}</li>`).join("")}
+        ${r.blocked.map(b=>`<li style="color:var(--warn)">✗ ${esc(b.p.title)} ${b.p.rate?b.p.rate+"%":""}：${esc(b.why.join("；"))}</li>`).join("")}
+      </ul>
+    </div>`;
+  });
+  html += `</div>`;
+  $("#localResult").innerHTML = html;
+  $("#aiResult").innerHTML = "";
+}
+
+/* ========== Gemini API ========== */
+async function gemini(prompt, {search=true}={}){
+  if(!settings.apiKey) throw new Error("尚未設定 Gemini API Key（請到「設定」分頁填寫）");
+  const model = settings.model || "gemini-2.5-flash";
+  const body = { contents:[{role:"user", parts:[{text:prompt}]}] };
+  if(search) body.tools = [{google_search:{}}];
+  const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{
+    method:"POST", headers:{"Content-Type":"application/json","x-goog-api-key":settings.apiKey}, body:JSON.stringify(body)
+  });
+  const data = await resp.json();
+  if(!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+  const cand = data.candidates?.[0];
+  const text = (cand?.content?.parts||[]).map(p=>p.text||"").join("");
+  const sources = (cand?.groundingMetadata?.groundingChunks||[]).map(c=>c.web).filter(Boolean);
+  return {text, sources};
+}
+function md(s){
+  let h = esc(s);
+  h = h.replace(/^#{1,3} (.*)$/gm,"<h4>$1</h4>")
+       .replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")
+       .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'<a href="$2" target="_blank">$1</a>')
+       .replace(/^\s*[-*] (.*)$/gm,"<li>$1</li>")
+       .replace(/(<li>.*<\/li>\n?)+/g, m=>`<ul>${m}</ul>`)
+       .replace(/\n{2,}/g,"<br><br>").replace(/\n/g,"<br>");
+  return h;
+}
+function cardSummaryForAI(){
+  return db.cards.filter(c=>c.enabled).map(c=>{
+    const ps = db.promos.filter(p=>p.cardId===c.id).map(p=>`  - ${p.title}${p.rate?`（${p.rate}%）`:""}${p.end?` 至${p.end}`:""}${p.conditions?`；${p.conditions}`:""}`).join("\n");
+    return `● ${c.name}（${c.bank}）國內${c.baseDomestic}% / 海外${c.baseOverseas}%，${c.notes||""}\n${ps}`;
+  }).join("\n");
+}
+async function runAI(){
+  const qText = $("#q").value.trim();
+  if(!qText){ $("#aiResult").innerHTML = `<p class="muted">請先輸入要去哪裡消費。</p>`; return; }
+  $("#aiResult").innerHTML = `<p><span class="spinner"></span> AI 正在上網查詢最新優惠…（約 10–30 秒）</p>`;
+  $("#aiAskBtn").disabled = true;
+  const today = $("#optDate").value;
+  const prompt = `今天是 ${today}（台灣時間）。我在台灣，持有以下信用卡（含我本機資料庫目前記錄的優惠，可能過期或不完整）：
+${cardSummaryForAI()}
+
+我的消費情境：「${qText}」${$("#optMall").checked?"（地點在百貨/商場/美食街/飯店內）":""}${$("#optLinePay").checked?"（店家可用 LINE Pay）":""}
+
+請用 Google 搜尋確認：1) 這家店/通路的性質（屬於什麼消費類別、是否在百貨內、是否接受 LINE Pay 等行動支付）；2) 這家店本身是否有與銀行合作的刷卡優惠；3) 我每張卡「今天」有效的回饋與限時活動。
+然後用繁體中文、精簡條列回答：
+### 結論：建議刷哪張（及付款方式，例如是否綁 LINE Pay）
+### 回饋估算：前三名卡片的回饋率與預估回饋金額
+### 注意事項：需登錄、門檻、上限、排除條件
+### 資料庫可能過期之處：若發現我上面的資料有誤或有新活動，列出來
+不要編造；不確定的請標註「待確認」。`;
+  try{
+    const {text, sources} = await gemini(prompt);
+    $("#aiResult").innerHTML = md(text) + (sources.length?`<div class="muted" style="margin-top:10px">來源：${sources.slice(0,8).map(s=>`<a href="${esc(s.uri)}" target="_blank">${esc(s.title||"連結")}</a>`).join("、")}</div>`:"");
+  }catch(e){
+    $("#aiResult").innerHTML = `<p style="color:var(--bad)">AI 查詢失敗：${esc(e.message)}</p>`;
+  }finally{ $("#aiAskBtn").disabled = false; }
+}
+
+/* ========== AI 更新資料庫 ========== */
+function log(s){ const el=$("#updateLog"); el.textContent += s+"\n"; el.scrollTop=el.scrollHeight; }
+function extractJSON(text){
+  const m = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const raw = m ? m[1] : text.slice(text.indexOf("{"), text.lastIndexOf("}")+1);
+  return JSON.parse(raw);
+}
+async function updateCard(card){
+  const today = ymd(new Date());
+  const prompt = `今天是 ${today}。請用 Google 搜尋（優先銀行官網，其次 卡優新聞網、Money101、PoKeM、iCard.AI 等）查詢台灣「${card.bank} ${card.name}」目前（今天有效）的回饋規則與所有限時活動，包含國內一般、海外、指定通路、餐飲、網購、行動支付、日本等加碼。
+只輸出一個 JSON 程式碼區塊，不要其他文字，格式如下：
+\`\`\`json
+{
+  "card": {"baseDomestic": 數字(%), "baseOverseas": 數字(%), "rewardType": "現金回饋/點數/LINE POINTS 等", "notes": "一句話重點，含年費或基本條件"},
+  "promos": [
+    {"title":"活動名稱(含最高%)", "rate": 含基本回饋的總回饋率數字(若為折扣或禮遇則省略並設 perk:true),
+     "perk": false, "categories": ["從以下挑：餐飲,速食,咖啡,外送,網購,超商,超市量販,加油,交通,旅遊,百貨,藥妝,娛樂,行動支付,* (全部消費)"],
+     "merchants": ["指定商家名稱，中文常用名"], "region": "TW|JP|ASIA|OVERSEAS",
+     "payment": "LINE Pay 或 Apple Pay 等，若無則 null", "days": "even|odd|mon..sun 以逗號分隔，若無則 null",
+     "minPerTxn": 單筆門檻數字或 null, "bonusCap": 加碼部分回饋上限(元)或 null, "capPeriod": "每月/每期帳單/活動期間",
+     "start": "YYYY-MM-DD 或 null", "end": "YYYY-MM-DD 或 null", "needRegister": true/false,
+     "excludesMall": 若百貨/美食街/飯店內不適用則 true, "conditions": "其他重要條件與限量", "source": "主要來源網址"}
+  ]
+}
+\`\`\`
+只列出今天仍有效或即將開始的活動；查不到的欄位用 null，不要編造。`;
+  const {text} = await gemini(prompt);
+  const data = extractJSON(text);
+  if(!data || !Array.isArray(data.promos)) throw new Error("AI 回傳格式不正確");
+  const c = data.card||{};
+  if(typeof c.baseDomestic==="number") card.baseDomestic = c.baseDomestic;
+  if(typeof c.baseOverseas==="number") card.baseOverseas = c.baseOverseas;
+  if(c.rewardType) card.rewardType = c.rewardType;
+  if(c.notes) card.notes = c.notes;
+  card.updatedAt = today;
+  db.promos = db.promos.filter(p=>p.cardId!==card.id).concat(
+    data.promos.filter(p=>p && p.title).map((p,i)=>({
+      ...p, id:`${card.id}_ai_${Date.now()}_${i}`, cardId:card.id,
+      categories:Array.isArray(p.categories)?p.categories:[], merchants:Array.isArray(p.merchants)?p.merchants:[],
+      rate: typeof p.rate==="number"?p.rate:undefined, payment:p.payment||undefined, days:p.days||undefined, aiGenerated:true
+    }))
+  );
+  return data.promos.length;
+}
+async function runUpdate(cards){
+  localStorage.setItem(LS_BAK, JSON.stringify(db));
+  $("#updateLog").textContent="";
+  log(`已備份目前資料。開始更新 ${cards.length} 張卡…`);
+  document.querySelectorAll("#tab-update button").forEach(b=>b.disabled=true);
+  for(const card of cards){
+    log(`⏳ ${card.name} 查詢中…`);
+    try{ const n = await updateCard(card); save(); log(`✅ ${card.name}：取得 ${n} 項優惠`); }
+    catch(e){ log(`❌ ${card.name}：${e.message}`); }
+  }
+  db.updatedAt = ymd(new Date()); save();
+  log("完成！建議到「我的卡片與優惠」檢查 AI 整理的內容。");
+  document.querySelectorAll("#tab-update button").forEach(b=>b.disabled=false);
+  renderAll();
+}
+
+/* ========== 畫面：卡片管理 ========== */
+function renderCards(){
+  const today = ymd(new Date());
+  $("#cardList").innerHTML = db.cards.map(c=>{
+    const ps = db.promos.filter(p=>p.cardId===c.id);
+    return `<div class="card-item">
+      <div class="head">
+        <label class="sw" style="font-size:15px;color:var(--text)"><input type="checkbox" data-toggle="${c.id}" ${c.enabled?"checked":""}> <b>${esc(c.name)}</b></label>
+        <div><span class="tag">國內 ${c.baseDomestic}%</span><span class="tag">海外 ${c.baseOverseas}%</span><span class="tag">${esc(c.rewardType||"")}</span>
+        ${c.updatedAt?`<span class="tag info">更新 ${esc(c.updatedAt)}</span>`:""}
+        <button class="small" data-del="${c.id}">刪除</button></div>
+      </div>
+      <div class="muted">${esc(c.notes||"")}</div>
+      ${ps.map(p=>`<div class="promo-line ${p.end&&p.end<today?"expired":""}">• ${esc(p.title)} ${p.rate?`<b>${p.rate}%</b>`:""}
+        ${p.needRegister?'<span class="tag warn">需登錄</span>':""}${p.days?`<span class="tag info">${dayLabel(p.days)}</span>`:""}${p.payment?`<span class="tag info">${esc(p.payment)}</span>`:""}
+        ${p.end?`<span class="tag">至 ${esc(p.end)}</span>`:""}${p.aiGenerated?'<span class="tag">AI整理</span>':""}
+        ${p.conditions?`<div class="muted">${esc(p.conditions)}</div>`:""}</div>`).join("")}
+    </div>`;
+  }).join("");
+}
+
+function renderAll(){
+  renderCards();
+  $("#updateOneSel").innerHTML = db.cards.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  $("#lastUpdated").textContent = `資料庫最後更新：${db.updatedAt||"—"}`;
+  const days = Math.floor((Date.now() - new Date(db.updatedAt+"T00:00:00"))/86400000);
+  const sb = $("#staleBanner");
+  if(days>14){ sb.textContent = `⚠️ 優惠資料已 ${days} 天未更新，活動可能已變動，建議到「🔄 更新優惠」更新。`; sb.classList.remove("hidden"); }
+  else sb.classList.add("hidden");
+  if($("#q").value.trim()) runLocal();
+}
+
+/* ========== 事件綁定 ========== */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll("main > section").forEach(s=>s.classList.toggle("hidden", s.id!=="tab-"+b.dataset.tab));
+});
+$("#todayLabel").textContent = new Date().toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric",weekday:"short"});
+$("#optDate").value = ymd(new Date());
+$("#quickChips").innerHTML = QUICK.map(x=>`<span class="chip">${esc(x)}</span>`).join("");
+$("#quickChips").onclick = e=>{ if(e.target.classList.contains("chip")){ $("#q").value=e.target.textContent; $("#optMall").checked=false; runLocal(); } };
+$("#askBtn").onclick = runLocal;
+$("#q").addEventListener("keydown", e=>{ if(e.key==="Enter") runLocal(); });
+let t; $("#q").addEventListener("input", ()=>{ clearTimeout(t); t=setTimeout(runLocal,300); });
+["#optMall","#optLinePay","#optDate"].forEach(s=>$(s).addEventListener("change", runLocal));
+$("#aiAskBtn").onclick = runAI;
+
+$("#cardList").addEventListener("click", e=>{
+  const id = e.target.dataset.toggle, del = e.target.dataset.del;
+  if(id){ const c=db.cards.find(x=>x.id===id); c.enabled=e.target.checked; save(); renderAll(); }
+  if(del && confirm("確定刪除這張卡與其優惠？")){ db.cards=db.cards.filter(x=>x.id!==del); db.promos=db.promos.filter(p=>p.cardId!==del); save(); renderAll(); }
+});
+$("#addCardBtn").onclick = ()=>{
+  const name = prompt("卡片名稱（例如：國泰CUBE卡）"); if(!name) return;
+  const bank = prompt("發卡銀行（例如：國泰世華）")||"";
+  const d = parseFloat(prompt("國內一般回饋率 %（不知道可先填 1，之後用 AI 更新）","1"))||0;
+  const o = parseFloat(prompt("海外一般回饋率 %","1"))||0;
+  db.cards.push({id:"c"+Date.now(), name, bank, enabled:true, baseDomestic:d, baseOverseas:o, rewardType:"", notes:"新增卡片，建議用 AI 更新優惠"});
+  save(); renderAll();
+};
+$("#editJsonBtn").onclick = ()=>{ $("#jsonEditor").value = JSON.stringify(db,null,2); $("#jsonPanel").classList.remove("hidden"); };
+$("#closeJsonBtn").onclick = ()=> $("#jsonPanel").classList.add("hidden");
+$("#saveJsonBtn").onclick = ()=>{
+  try{ const v = JSON.parse($("#jsonEditor").value); if(!v.cards||!v.promos) throw new Error("需包含 cards 與 promos");
+    localStorage.setItem(LS_BAK, JSON.stringify(db)); db=v; save(); renderAll(); alert("已儲存"); }
+  catch(e){ alert("JSON 格式錯誤："+e.message); }
+};
+
+$("#updateAllBtn").onclick = ()=> runUpdate(db.cards.filter(c=>c.enabled));
+$("#updateOneBtn").onclick = ()=> runUpdate(db.cards.filter(c=>c.id===$("#updateOneSel").value));
+$("#restoreBtn").onclick = ()=>{ const b=load(LS_BAK); if(!b) return alert("沒有備份"); if(confirm("還原到上次更新前的資料？")){ db=b; save(); renderAll(); log("已還原備份。"); } };
+
+$("#apiKey").value = settings.apiKey||""; $("#model").value = settings.model||"gemini-2.5-flash";
+$("#saveSettingsBtn").onclick = ()=>{ settings={apiKey:$("#apiKey").value.trim(), model:$("#model").value.trim()||"gemini-2.5-flash"}; localStorage.setItem(LS_SET, JSON.stringify(settings)); $("#settingsMsg").textContent="✅ 已儲存"; };
+$("#testApiBtn").onclick = async ()=>{
+  $("#saveSettingsBtn").click(); $("#settingsMsg").innerHTML='<span class="spinner"></span> 測試中…';
+  try{ const r = await gemini("請只回覆：連線成功", {search:false}); $("#settingsMsg").textContent = "✅ "+r.text.trim().slice(0,30); }
+  catch(e){ $("#settingsMsg").textContent = "❌ "+e.message; }
+};
+$("#exportBtn").onclick = ()=>{
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));
+  a.download=`信用卡優惠_${ymd(new Date())}.json`; a.click();
+};
+$("#importBtn").onclick = ()=> $("#importFile").click();
+$("#importFile").onchange = async e=>{
+  try{ const v=JSON.parse(await e.target.files[0].text()); if(!v.cards||!v.promos) throw new Error("格式不符");
+    localStorage.setItem(LS_BAK, JSON.stringify(db)); db=v; save(); renderAll(); alert("匯入完成"); }
+  catch(err){ alert("匯入失敗："+err.message); }
+};
+$("#resetBtn").onclick = ()=>{ if(confirm("重設會清除你所有修改與 AI 更新的資料，確定？")){ localStorage.setItem(LS_BAK, JSON.stringify(db)); db=structuredClone(SEED); save(); renderAll(); } };
+
+renderAll();
+</script>
+</body>
+</html>
