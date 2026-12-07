@@ -133,7 +133,7 @@
     </div>
     <div class="panel hidden" id="jsonPanel">
       <b>進階編輯：直接修改資料庫 JSON</b>
-      <p class="muted">欄位說明：rate＝含基本回饋的總回饋率(%)；bonusCap＝加碼部分上限(元)；categories 可用：餐飲、速食、咖啡、外送、網購、超商、超市量販、加油、交通、旅遊、百貨、藥妝、娛樂、行動支付、*（全部）；region：TW / JP / ASIA / OVERSEAS；days：even / odd / wed 等(mon~sun)。</p>
+      <p class="muted">欄位說明：rate＝含基本回饋的總回饋率(%)；bonusCap＝加碼部分上限(元)；categories 可用：餐飲、速食、咖啡、外送、網購、超商、超市量販、加油、交通、旅遊、百貨、藥妝、娛樂、行動支付、保險、稅金、醫療、公共事業、*（全部）；region：TW / JP / ASIA / OVERSEAS；days：even / odd / wed 等(mon~sun)。</p>
       <textarea id="jsonEditor" rows="22"></textarea>
       <div class="row" style="margin-top:8px">
         <button class="primary" id="saveJsonBtn">儲存</button>
@@ -253,7 +253,50 @@ const SEED = {
       categories:["餐飲","咖啡","外送"], minPerTxn:888, bonusCap:350, capPeriod:"每月", start:"2026-09-01", end:"2026-12-31",
       excludesMall:true, conditions:"每月登錄；當月 3 筆以上各滿 888；依消費額排名限量 3,600 名；星展卡合併計算上限" },
     { id:"p13", cardId:"dbs_eco", title:"海外指定國家最高 5%", rate:5, region:"OVERSEAS", needRegister:true, categories:["*"],
-      conditions:"⚠️指定國家（日韓泰、美歐等）與上限依官網" }
+      conditions:"⚠️指定國家（日韓泰、美歐等）與上限依官網" },
+
+    { id:"p14", cardId:"esun_doctor", title:"國內壽險保費最高 1.1%", rate:1.1, region:"TW", needRegister:true, categories:["保險"],
+      conditions:"基本 1% 現金＋登錄加碼 0.1% e point（結帳日前 3 天需登錄）；躉繳/投資型/分期 0 利率除外" },
+    { id:"p15", cardId:"esun_doctor", title:"一般診所/醫院刷卡 1%", rate:1, region:"TW", categories:["醫療"],
+      conditions:"一般醫療院所刷卡享 1% 現金無上限；公立醫院或特定繳費平台除外（可改用全支付/悠遊付搶活動）" },
+    { id:"p16", cardId:"esun_doctor", title:"直接繳稅無回饋（排除項目）", rate:0, region:"TW", categories:["稅金"],
+      conditions:"一般消費排除稅款；報稅季/全支付活動依玉山當期公告" },
+    { id:"p17", cardId:"esun_doctor", title:"水電瓦斯代扣無回饋（排除項目）", rate:0, region:"TW", categories:["公共事業"],
+      conditions:"直接扣繳無回饋；建議改綁全支付或悠遊付生活繳費搶當月活動" },
+
+    { id:"p18", cardId:"esun_kumamon", title:"保費/稅金/醫療/水電瓦斯無回饋（排除項目）", rate:0, region:"TW", categories:["保險","稅金","醫療","公共事業"],
+      conditions:"玉山一般消費排除保費、稅款、醫療費、水電瓦斯電信費（報稅季活動依官網公告）" },
+
+    { id:"p19", cardId:"ctbc_lp_inf", title:"綜所稅 0.1% 回饋無上限（或 6 期 0 利率）", rate:0.1, region:"TW", categories:["稅金"], start:"2026-01-01", end:"2026-12-31",
+      conditions:"限綜所稅檔期適用，其餘稅款/規費排除無回饋；固定額度內享 6 期 0 利率" },
+    { id:"p20", cardId:"ctbc_lp_inf", title:"保費/醫療/水電瓦斯排除無回饋", rate:0, region:"TW", categories:["保險","醫療","公共事業"],
+      conditions:"中信 LINE Pay 卡不計入保費、公立/醫指付醫療費、水電瓦斯代扣繳" },
+
+    { id:"p21", cardId:"ubot_lp", title:"保費一次付清最高 2%（或最高 12 期 0 利率）", rate:2, region:"TW", needRegister:true, categories:["保險"], bonusCap:1000, capPeriod:"活動期間", start:"2026-01-01", end:"2026-12-31",
+      conditions:"新戶或首次用聯邦 Visa 繳保費並登錄享 2%（含原始 1%）；選分期 0 利率則無回饋" },
+    { id:"p22", cardId:"ubot_lp", title:"LINE Pay / 一般醫療院所 1%", rate:1, region:"TW", categories:["醫療"], payment:"LINE Pay",
+      conditions:"支援 LINE Pay 之診所/醫院可用（公務/醫指付平台通常排除）" },
+    { id:"p23", cardId:"ubot_lp", title:"繳稅免手續費/登錄分期 0 利率（無回饋）", rate:0, region:"TW", categories:["稅金"],
+      conditions:"稅金無點數回饋；可留意指定稅季登錄 3~6 期 0 利率" },
+    { id:"p24", cardId:"ubot_lp", title:"水電瓦斯直接代扣無回饋", rate:0, region:"TW", categories:["公共事業"],
+      conditions:"賴點卡代扣水電無回饋（聯邦綠卡生活代扣才有 1%）" },
+
+    { id:"p25", cardId:"ctbc_ti", title:"一般保費 1% 回饋（或依中信保費專案）", rate:1, region:"TW", categories:["保險"],
+      conditions:"部分特殊險種或分期 0 利率專案除外，依中信官網為準" },
+    { id:"p26", cardId:"ctbc_ti", title:"綜所稅 0.1% 回饋無上限（或 6 期 0 利率）", rate:0.1, region:"TW", categories:["稅金"], start:"2026-01-01", end:"2026-12-31",
+      conditions:"限綜所稅檔期適用，其餘稅款排除；固定額度內享 6 期 0 利率" },
+    { id:"p27", cardId:"ctbc_ti", title:"一般診所/醫院刷卡 1%", rate:1, region:"TW", categories:["醫療"],
+      conditions:"一般刷卡 1%；公立醫院/公務醫療繳費平台通常排除" },
+    { id:"p28", cardId:"ctbc_ti", title:"水電瓦斯代扣無回饋（排除項目）", rate:0, region:"TW", categories:["公共事業"],
+      conditions:"公用事業代扣繳通常排除在一般消費回饋外" },
+
+    { id:"p29", cardId:"dbs_diamond", title:"保費/稅金/醫療/水電瓦斯多屬排除項目", rate:0, region:"TW", categories:["保險","稅金","醫療","公共事業"],
+      conditions:"星展一般消費排除稅費、公用事業代扣、醫療繳費平台；部分保費依星展當期活動為準" },
+
+    { id:"p30", cardId:"dbs_eco", title:"保費基本 1% 無上限（搭配登錄活動最高 4%）", rate:1, region:"TW", categories:["保險"],
+      conditions:"保費享 1% 現金積點無上限；可留意星展保費滿額登錄活動" },
+    { id:"p31", cardId:"dbs_eco", title:"稅金/醫療平台/水電瓦斯無回饋（排除項目）", rate:0, region:"TW", categories:["稅金","醫療","公共事業"],
+      conditions:"星展規定稅費、公用事業（水電瓦斯）、醫療繳費平台不計入一般消費回饋" }
   ]
 };
 
@@ -272,27 +315,40 @@ const MERCHANT_DICT = {
   "百貨":["新光三越","SOGO","遠百","微風","統一時代","漢神","大遠百","百貨","outlet","Outlet","三井"],
   "藥妝":["屈臣氏","康是美","寶雅","松本清","唐吉訶德","大國藥妝","藥妝"],
   "娛樂":["威秀","秀泰","電影","KTV","錢櫃","好樂迪","Netflix","Spotify","Disney+"],
-  "行動支付":["PayPay","LINE Pay","街口","全支付"]
+  "行動支付":["PayPay","LINE Pay","街口","全支付"],
+  "保險":["保險","保費","壽險","產險","車險","醫療險","南山","國泰人壽","富邦人壽","新光人壽","台灣人壽","凱基人壽","全球人壽","安達","安聯"],
+  "稅金":["稅金","繳稅","綜所稅","所得稅","房屋稅","地價稅","牌照稅","燃料費","燃料稅","營業稅","遺產稅","贈與稅","契稅","國稅"],
+  "醫療":["就診","看診","掛號","醫療","醫院","診所","牙醫","中醫","門診","住院","手術","醫指付","藥局","體檢","健檢","醫美","看醫生"],
+  "公共事業":["水電","水費","電費","台電","台灣電力","自來水","北水","瓦斯","天然氣","欣欣","大台北瓦斯","中華電信","電信費","公共費用","公用事業","第四台","管理費"]
 };
+const NON_GENERAL_CATS = ["保險","稅金","醫療","公共事業"];
 const MALL_WORDS = ["百貨","商場","美食街","飯店","酒店","新光三越","SOGO","微風","遠百","統一時代","outlet","Outlet","車站","機場"];
 const REGION_WORDS = {
   JP:["日本","東京","大阪","京都","北海道","札幌","沖繩","福岡","名古屋","熊本","神戶","奈良","橫濱","PayPay","Suica","PASMO","ICOCA","BicCamera","Bic Camera","Yodobashi","唐吉訶德","松本清","日圓","円"],
   ASIA:["韓國","首爾","釜山","香港","澳門","泰國","曼谷","清邁","新加坡","越南","胡志明","河內","峴港","馬來西亞","吉隆坡","印尼","峇里島","韓元"],
   OVERSEAS:["海外","國外","出國","歐洲","美國","英國","法國","德國","義大利","澳洲","加拿大","美元","歐元"]
 };
-const QUICK = ["燒瓶子 晚餐 1000","王品 3000","星巴克 150","蝦皮 2000","全聯 800","中油加油 1500","Uber Eats 500","東京 BicCamera 20000","首爾 餐廳 3000","高鐵 1490"];
+const QUICK = ["燒瓶子 晚餐 1000","保費 30000","綜所稅 20000","診所看診 500","水電瓦斯 1500","王品 3000","蝦皮 2000","全聯 800","東京 BicCamera 20000"];
 
 /* ========== 狀態存取 ========== */
 const LS_DB="cardAdvisor.db", LS_BAK="cardAdvisor.backup", LS_SET="cardAdvisor.settings";
 let db = load(LS_DB) || structuredClone(SEED);
-// 資料遷移：星展晶鑽卡 → 星展晶耀無限卡（DBS Vantage）
+// 資料遷移：星展晶鑽卡 → 星展晶耀無限卡（DBS Vantage）與補齊生活繳費規則
 (function migrate(){
+  let changed = false;
   const c = db.cards.find(x=>x.id==="dbs_diamond");
   if(c && c.name==="星展晶鑽卡"){
     Object.assign(c, SEED.cards.find(x=>x.id==="dbs_diamond"), {enabled:c.enabled});
     if(!db.promos.some(p=>p.id==="p11b")) db.promos.push(SEED.promos.find(p=>p.id==="p11b"));
-    localStorage.setItem("cardAdvisor.db", JSON.stringify(db));
+    changed = true;
   }
+  for(const sp of SEED.promos){
+    if(["p14","p15","p16","p17","p18","p19","p20","p21","p22","p23","p24","p25","p26","p27","p28","p29","p30","p31"].includes(sp.id) && !db.promos.some(p=>p.id===sp.id)){
+      db.promos.push(structuredClone(sp));
+      changed = true;
+    }
+  }
+  if(changed) localStorage.setItem("cardAdvisor.db", JSON.stringify(db));
 })();
 let settings = load(LS_SET) || {apiKey:"", model:"gemini-2.5-flash"};
 function load(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
@@ -358,9 +414,10 @@ function dateValid(p, dateStr){
 /* ========== 推薦引擎 ========== */
 function recommend(q, opts){
   const date = opts.date; const dateStr = ymd(date);
+  const isNonGeneral = q.categories.some(c=>NON_GENERAL_CATS.includes(c));
   const results = [];
   for(const card of db.cards.filter(c=>c.enabled)){
-    const base = q.region==="TW" ? Number(card.baseDomestic||0) : Number(card.baseOverseas||0);
+    const base = (q.region==="TW" && isNonGeneral) ? 0 : (q.region==="TW" ? Number(card.baseDomestic||0) : Number(card.baseOverseas||0));
     let best = {rate:base, promo:null};
     const applied=[], blocked=[], perks=[];
     for(const p of db.promos.filter(p=>p.cardId===card.id)){
@@ -368,7 +425,7 @@ function recommend(q, opts){
       if(!regionMatch(p.region, q.region)) continue;
       const cats = p.categories||[], merch = p.merchants||[];
       const merchHit = merch.some(m=>q.lower.includes(String(m).toLowerCase()));
-      const catHit = cats.includes("*") || cats.some(c=>q.categories.includes(c));
+      const catHit = (!isNonGeneral && cats.includes("*")) || cats.some(c=>q.categories.includes(c));
       if(!merchHit && !catHit) continue;
       if(p.perk){ perks.push(p); continue; }
       const why=[];
@@ -378,7 +435,8 @@ function recommend(q, opts){
       if(p.payment==="LINE Pay" && !opts.linePay) why.push("需用 LINE Pay 付款（請確認店家可用並勾選）");
       if(why.length){ blocked.push({p,why}); continue; }
       applied.push(p);
-      if(Number(p.rate||0) > best.rate) best = {rate:Number(p.rate), promo:p};
+      const pr = Number(p.rate||0);
+      if(pr > best.rate || (best.promo===null && pr === best.rate)) best = {rate:pr, promo:p};
     }
     let reward=null;
     if(q.amountTWD!=null){
@@ -411,8 +469,8 @@ function runLocal(){
     const p = r.best.promo;
     html += `<div class="result ${i===0?'best':''}">
       <div class="top"><div class="name">${i===0?"🏆 ":""}${esc(r.card.name)} <span class="muted">${esc(r.card.rewardType||"")}</span></div>
-      <div class="rate">${r.best.rate}%${r.reward!=null?` <small>≈ 回饋 ${r.reward} 元</small>`:""}</div></div>
-      <div>${p?`<span class="tag good">${esc(p.title)}</span>`:`<span class="tag">一般消費 ${r.base}%</span>`}
+      <div class="rate" style="${r.best.rate===0?'color:var(--muted)':''}">${r.best.rate}%${r.reward!=null?` <small>≈ 回饋 ${r.reward} 元</small>`:""}</div></div>
+      <div>${p?`<span class="tag ${p.rate===0?'bad':'good'}">${esc(p.title)}</span>`:`<span class="tag">一般消費 ${r.base}%</span>`}
       ${p&&p.needRegister?`<span class="tag warn">需登錄</span>`:""}
       ${p&&p.payment?`<span class="tag info">需 ${esc(p.payment)}</span>`:""}
       ${p&&p.bonusCap?`<span class="tag">加碼上限 ${p.bonusCap} 元/${esc(p.capPeriod||"期")}</span>`:""}
@@ -503,7 +561,7 @@ async function updateCard(card){
   "card": {"baseDomestic": 數字(%), "baseOverseas": 數字(%), "rewardType": "現金回饋/點數/LINE POINTS 等", "notes": "一句話重點，含年費或基本條件"},
   "promos": [
     {"title":"活動名稱(含最高%)", "rate": 含基本回饋的總回饋率數字(若為折扣或禮遇則省略並設 perk:true),
-     "perk": false, "categories": ["從以下挑：餐飲,速食,咖啡,外送,網購,超商,超市量販,加油,交通,旅遊,百貨,藥妝,娛樂,行動支付,* (全部消費)"],
+     "perk": false, "categories": ["從以下挑：餐飲,速食,咖啡,外送,網購,超商,超市量販,加油,交通,旅遊,百貨,藥妝,娛樂,行動支付,保險,稅金,醫療,公共事業,* (全部消費)"],
      "merchants": ["指定商家名稱，中文常用名"], "region": "TW|JP|ASIA|OVERSEAS",
      "payment": "LINE Pay 或 Apple Pay 等，若無則 null", "days": "even|odd|mon..sun 以逗號分隔，若無則 null",
      "minPerTxn": 單筆門檻數字或 null, "bonusCap": 加碼部分回饋上限(元)或 null, "capPeriod": "每月/每期帳單/活動期間",
